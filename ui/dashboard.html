@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>دستیار هوشمند داده</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Vazirmatn',Tahoma,sans-serif;background:#f0f4f8;color:#1a202c;direction:rtl;min-height:100vh}
+
+/* TOPBAR */
+.topbar{background:#1a6b5c;height:54px;display:flex;align-items:center;padding:0 16px;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.topbar-logo{font-size:20px}
+.topbar-title{color:#fff;font-size:15px;font-weight:700;flex:1}
+.topbar-badge{background:rgba(255,255,255,.15);color:#fff;font-size:11px;padding:4px 10px;border-radius:12px;display:flex;align-items:center;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.topbar-user{display:flex;align-items:center;gap:6px;cursor:pointer;background:rgba(255,255,255,.1);padding:4px 10px 4px 6px;border-radius:16px}
+.topbar-av{width:26px;height:26px;background:#f0a500;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px}
+.topbar-uname{color:#fff;font-size:11px;font-weight:600}
+
+/* NAV TABS */
+.nav-tabs{background:#fff;border-bottom:1px solid #e2e6ea;display:flex;overflow-x:auto;padding:0 12px;scrollbar-width:none}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{padding:10px 14px;font-size:12px;font-weight:500;color:#6b7a8d;cursor:pointer;border:none;background:none;font-family:inherit;border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0;transition:all .15s}
+.nav-tab.active{color:#1a6b5c;border-bottom-color:#1a6b5c;font-weight:700}
+.nav-tab:hover{color:#1a6b5c}
+
+/* PAGES */
+.page{display:none;padding:16px;max-width:1200px;margin:0 auto}
+.page.active{display:block}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+
+/* CARD */
+.card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.card-title{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+
+/* KPI */
+.kpi-val{font-size:26px;font-weight:700;color:#1a6b5c}
+.kpi-lbl{font-size:11px;color:#6b7a8d;margin-top:3px}
+.kpi-ch{font-size:11px;margin-top:4px}
+.kpi-ch.up{color:#22c55e}.kpi-ch.dn{color:#ef4444}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:8px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+.btn-p{background:#1a6b5c;color:#fff}.btn-p:hover{background:#155a4d}
+.btn-s{background:#f0f4f8;color:#1a202c;border:1px solid #e2e6ea}.btn-s:hover{background:#e8f5f2;border-color:#1a6b5c}
+.btn-d{background:#ef4444;color:#fff}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-warn{background:#f97316;color:#fff}
+
+/* BADGES */
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:8px;font-weight:600}
+.badge-g{background:#dcfce7;color:#15803d}
+.badge-r{background:#fee2e2;color:#dc2626}
+.badge-o{background:#ffedd5;color:#ea580c}
+.badge-b{background:#dbeafe;color:#1d4ed8}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{background:#e8f5f2;color:#1a6b5c;padding:8px 10px;text-align:right;font-size:11px;border-bottom:2px solid #c3e6de}
+.tbl td{padding:7px 10px;border-bottom:1px solid #f0f4f8;text-align:right}
+.tbl tr:hover td{background:#fafafa}
+
+/* CHART BOX */
+.chart-box{height:180px;position:relative}
+
+/* ALERT ITEMS */
+.alert-item{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 6px rgba(0,0,0,.07);display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;border-right:4px solid #e2e6ea}
+.alert-item.crit{border-right-color:#ef4444}
+.alert-item.high{border-right-color:#f97316}
+.alert-item.med{border-right-color:#3b82f6}
+.alert-icon{font-size:18px;flex-shrink:0}
+.alert-body{flex:1}
+.alert-name{font-size:13px;font-weight:600;margin-bottom:3px}
+.alert-msg{font-size:11.5px;color:#6b7a8d;line-height:1.5}
+.alert-ai{font-size:11px;color:#1a6b5c;background:#e8f5f2;padding:5px 8px;border-radius:6px;margin-top:5px;line-height:1.5}
+.alert-btns{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.alert-time{font-size:10px;color:#6b7a8d;white-space:nowrap}
+
+/* TWIN */
+.twin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.twin-card{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 6px rgba(0,0,0,.07);border-top:3px solid #22c55e;cursor:pointer;transition:transform .15s}
+.twin-card:hover{transform:translateY(-2px)}
+.twin-card.warn{border-top-color:#f97316}
+.twin-card.crit{border-top-color:#ef4444;animation:crit-pulse 2s infinite}
+@keyframes crit-pulse{0%,100%{box-shadow:0 1px 6px rgba(0,0,0,.07)}50%{box-shadow:0 0 0 3px rgba(239,68,68,.2)}}
+.twin-name{font-size:12px;font-weight:700;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.twin-health{font-size:20px;font-weight:700;margin-bottom:2px}
+.twin-status{font-size:9.5px;padding:2px 6px;border-radius:6px;font-weight:600;display:inline-block;margin-bottom:6px}
+.twin-status.ok{background:#dcfce7;color:#15803d}
+.twin-status.warn{background:#ffedd5;color:#ea580c}
+.twin-status.crit{background:#fee2e2;color:#dc2626}
+.twin-sensors{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ts{background:#f0f4f8;border-radius:6px;padding:4px 6px;font-size:10px}
+.ts-l{color:#6b7a8d}.ts-v{font-weight:600;margin-top:1px}
+.ts-v.ok{color:#1a6b5c}.ts-v.warn{color:#f97316}.ts-v.crit{color:#ef4444}
+
+/* BACKUP */
+.backup-status{background:#fff;border-radius:12px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.07);display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.backup-status-icon{font-size:32px;flex-shrink:0}
+.backup-status-info{flex:1}
+.backup-status-title{font-size:14px;font-weight:700}
+.backup-status-sub{font-size:11px;color:#6b7a8d;margin-top:3px}
+.backup-item{background:#fff;border-radius:10px;padding:11px;box-shadow:0 1px 6px rgba(0,0,0,.07);display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.backup-item-icon{font-size:20px;flex-shrink:0}
+.backup-item-info{flex:1}
+.backup-item-name{font-size:12px;font-weight:700}
+.backup-item-meta{font-size:10.5px;color:#6b7a8d;margin-top:2px}
+.backup-item-size{font-size:11px;font-weight:700;color:#1a6b5c;white-space:nowrap}
+
+/* SYNC LOG */
+.sync-log{background:#0f172a;border-radius:10px;padding:12px;font-family:'Courier New',monospace;font-size:11px;color:#7dd3fc;direction:ltr;text-align:left;max-height:220px;overflow-y:auto;line-height:1.9}
+.sync-log::-webkit-scrollbar{width:3px}.sync-log::-webkit-scrollbar-thumb{background:#334155}
+.log-ok{color:#86efac}.log-warn{color:#fbbf24}.log-err{color:#fca5a5}.log-info{color:#7dd3fc}
+
+/* SERVER LIST */
+.server-item{background:#fff;border-radius:10px;padding:11px;box-shadow:0 1px 6px rgba(0,0,0,.07);display:flex;align-items:center;gap:10px;margin-bottom:7px;cursor:pointer;border:2px solid transparent;transition:all .15s}
+.server-item.active{border-color:#1a6b5c;background:#e8f5f2}
+.server-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.server-dot.ok{background:#22c55e}.server-dot.off{background:#6b7a8d}.server-dot.err{background:#ef4444}
+.server-info{flex:1}
+.server-name{font-size:12px;font-weight:700}
+.server-meta{font-size:10.5px;color:#6b7a8d;margin-top:2px}
+.server-ping{font-size:10.5px;font-weight:600;color:#1a6b5c;white-space:nowrap}
+
+/* CHAT */
+.chat-wrap{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.07);display:flex;flex-direction:column;height:calc(100vh - 160px);min-height:400px}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.chat-msgs::-webkit-scrollbar{width:3px}.chat-msgs::-webkit-scrollbar-thumb{background:#e2e6ea}
+.msg-row{display:flex;align-items:flex-end;gap:7px}
+.msg-row.user{flex-direction:row-reverse}
+.msg-av{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;background:#1a6b5c;color:#fff}
+.msg-av.user{background:#f0a500}
+.msg-bub{max-width:78%;padding:9px 13px;border-radius:14px;font-size:13px;line-height:1.7;word-break:break-word}
+.msg-bub.ai{background:#f7f8fa;border:1px solid #e2e6ea;border-bottom-right-radius:3px}
+.msg-bub.user{background:#1a6b5c;color:#fff;border-bottom-left-radius:3px}
+.msg-time{font-size:9.5px;color:#6b7a8d;margin-top:3px}
+.msg-row.user .msg-time{text-align:left}
+
+/* result inside chat */
+.r-card{background:#fff;border:1px solid #e2e6ea;border-radius:9px;padding:10px;margin:4px 0;overflow-x:auto}
+.r-card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:4px}
+.r-card-tit{font-size:12px;font-weight:700}
+.r-btns{display:flex;gap:4px;flex-wrap:wrap}
+.r-btn{font-size:10px;padding:3px 8px;border:1px solid #e2e6ea;border-radius:5px;background:#f0f4f8;color:#6b7a8d;cursor:pointer;font-family:inherit}
+.r-btn:hover{background:#e8f5f2;border-color:#1a6b5c;color:#1a6b5c}
+.kpis{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.kpi-mini{flex:1;min-width:70px;background:#f0f4f8;border:1px solid #e2e6ea;border-radius:7px;padding:7px;text-align:center}
+.kpi-mini-v{font-size:15px;font-weight:700;color:#1a6b5c}
+.kpi-mini-l{font-size:9px;color:#6b7a8d;margin-top:1px}
+.kpi-mini-c{font-size:9px;margin-top:2px}
+.ai-analysis{background:linear-gradient(135deg,#f0fdf4,#ecfdf5);border:1px solid #bbf7d0;border-right:3px solid #1a6b5c;border-radius:8px;padding:9px 11px;font-size:12px;line-height:1.8;margin:5px 0}
+.ai-analysis-title{font-size:11px;font-weight:700;color:#1a6b5c;margin-bottom:3px}
+.typing-dots{display:flex;gap:3px;padding:9px 12px;background:#f7f8fa;border:1px solid #e2e6ea;border-radius:14px;border-bottom-right-radius:3px;width:fit-content}
+.typing-dot{width:5px;height:5px;background:#6b7a8d;border-radius:50%;animation:tdot 1.2s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+
+/* CHAT INPUT */
+.chat-input-area{border-top:1px solid #e2e6ea;padding:10px;background:#fff;flex-shrink:0;border-radius:0 0 12px 12px}
+.chat-input-row{display:flex;gap:7px;align-items:flex-end}
+.chat-textarea{flex:1;border:1.5px solid #e2e6ea;border-radius:10px;padding:8px 12px;font-family:inherit;font-size:13px;direction:rtl;outline:none;resize:none;line-height:1.5;min-height:36px;max-height:80px;transition:border-color .2s}
+.chat-textarea:focus{border-color:#1a6b5c}
+.chat-textarea.rec{border-color:#ef4444;background:#fff5f5}
+.chat-send-btn{width:36px;height:36px;border-radius:9px;background:#1a6b5c;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.chat-send-btn:hover{background:#155a4d}
+.chat-send-btn svg{width:15px;height:15px;fill:#fff}
+.voice-toggle-btn{width:36px;height:36px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:all .2s}
+.voice-toggle-btn.idle{background:#e8f5f2;color:#1a6b5c}
+.voice-toggle-btn.rec{background:#ef4444;color:#fff;animation:recpulse .8s ease-in-out infinite alternate}
+@keyframes recpulse{from{box-shadow:0 0 0 0 rgba(239,68,68,.4)}to{box-shadow:0 0 0 8px rgba(239,68,68,0)}}
+.img-label{width:34px;height:34px;border-radius:9px;background:#e8f5f2;border:1.5px solid #c3e6de;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;flex-shrink:0}
+.voice-wave{display:none;align-items:center;gap:2px;padding:0 3px}
+.voice-wave.show{display:flex}
+.wv{width:3px;background:#ef4444;border-radius:2px;animation:wvanim .6s ease-in-out infinite alternate}
+.wv:nth-child(1){height:8px}.wv:nth-child(2){height:16px;animation-delay:.1s}
+.wv:nth-child(3){height:22px;animation-delay:.2s}.wv:nth-child(4){height:14px;animation-delay:.15s}
+.wv:nth-child(5){height:9px;animation-delay:.25s}
+@keyframes wvanim{from{transform:scaleY(1)}to{transform:scaleY(.3)}}
+.voice-status-bar{font-size:11px;color:#ef4444;text-align:center;padding:4px 0;display:none;font-weight:600}
+.voice-status-bar.show{display:block}
+.chips{display:flex;gap:5px;overflow-x:auto;padding:5px 0;scrollbar-width:none;margin-top:6px}
+.chips::-webkit-scrollbar{display:none}
+.chip{font-size:10.5px;padding:3px 9px;background:#e8f5f2;border:1px solid #c3e6de;border-radius:13px;color:#1a6b5c;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.chip:hover{background:#c3e6de}
+.chip.v{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+
+/* INSTALL */
+.step{background:#fff;border-radius:12px;padding:13px;box-shadow:0 1px 6px rgba(0,0,0,.07);display:flex;gap:11px;margin-bottom:9px}
+.step-num{width:28px;height:28px;border-radius:50%;background:#1a6b5c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.step-body{flex:1;min-width:0}
+.step-title{font-size:13px;font-weight:700;margin-bottom:4px}
+.step-desc{font-size:11px;color:#6b7a8d;line-height:1.6;margin-bottom:7px}
+.code{background:#0f172a;border-radius:8px;padding:10px 12px;font-family:'Courier New',monospace;font-size:11px;color:#7dd3fc;direction:ltr;text-align:left;overflow-x:auto;white-space:pre;line-height:1.7;position:relative}
+.code-copy{position:absolute;top:5px;left:6px;background:#1e293b;border:1px solid #334155;border-radius:5px;color:#94a3b8;font-size:9.5px;padding:2px 7px;cursor:pointer;font-family:inherit}
+.code-copy:hover{background:#334155;color:#fff}
+
+/* DB CONNECT */
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:9px}
+.fl{font-size:11px;font-weight:600;color:#6b7a8d}
+.fi{border:1.5px solid #e2e6ea;border-radius:8px;padding:8px 10px;font-family:inherit;font-size:12px;direction:rtl;outline:none;width:100%}
+.fi:focus{border-color:#1a6b5c}.fi.ltr{direction:ltr}
+
+/* VOICE COMMANDS */
+.vc-group{margin-bottom:14px}
+.vc-group-title{font-size:11px;font-weight:700;color:#6b7a8d;text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;display:flex;align-items:center;gap:6px}
+.vc-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.vc-card{background:#f0f4f8;border:1px solid #e2e6ea;border-radius:9px;padding:9px 11px;cursor:pointer;transition:all .15s}
+.vc-card:hover{background:#e8f5f2;border-color:#1a6b5c}
+.vc-text{font-size:12px;font-weight:600;margin-bottom:2px}
+.vc-desc{font-size:10px;color:#6b7a8d}
+.vc-try{font-size:10px;background:#1a6b5c;color:#fff;border:none;border-radius:5px;padding:2px 7px;cursor:pointer;font-family:inherit;float:left;margin-top:3px}
+
+/* DASHBOARD BUILDER */
+.db-builder-input{display:flex;gap:8px;margin-bottom:12px}
+.db-builder-input textarea{flex:1;border:1.5px solid #e2e6ea;border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13px;direction:rtl;outline:none;resize:none;height:48px;transition:border-color .2s}
+.db-builder-input textarea:focus{border-color:#1a6b5c}
+.built-widget{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 6px rgba(0,0,0,.07);margin-bottom:8px}
+
+/* PATTERN MEMORY */
+.pattern-list{display:flex;flex-direction:column;gap:6px}
+.pattern-item{background:#f0f4f8;border-radius:8px;padding:8px 11px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:all .15s}
+.pattern-item:hover{background:#e8f5f2}
+.pattern-icon{font-size:13px;flex-shrink:0}
+.pattern-text{flex:1;font-size:12px}
+.pattern-count{font-size:10px;color:#6b7a8d}
+
+/* ANOMALY STORY */
+.story-timeline{display:flex;gap:4px;align-items:flex-end;padding:12px 0;overflow-x:auto}
+.tl-bar{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
+.tl-bar-inner{width:24px;border-radius:4px 4px 0 0;min-height:8px;transition:height .3s;background:#1a6b5c}
+.tl-bar-inner.anomaly{background:#ef4444;position:relative}
+.tl-bar-inner.anomaly::after{content:'⚠';position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:10px}
+.tl-date{font-size:9px;color:#6b7a8d;writing-mode:vertical-rl;text-orientation:mixed;white-space:nowrap}
+
+/* TOAST */
+.toast{position:fixed;bottom:16px;right:16px;background:#1a202c;color:#fff;padding:9px 15px;border-radius:9px;font-size:12px;z-index:9999;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;max-width:85vw;font-family:inherit}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.ok{background:#1a6b5c}.toast.err{background:#ef4444}.toast.warn{background:#f97316}.toast.info{background:#3b82f6}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .twin-grid{grid-template-columns:1fr 1fr}
+  .vc-grid{grid-template-columns:1fr}
+  .topbar-badge{display:none}
+  .topbar-uname{display:none}
+  .chat-wrap{height:calc(100vh - 140px)}
+}
+@media(max-width:420px){
+  .twin-grid{grid-template-columns:1fr}
+  .kpis{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">🧠</div>
+  <div class="topbar-title">دستیار هوشمند داده</div>
+  <div class="topbar-badge"><span class="dot"></span>آفلاین · Qwen2.5</div>
+  <div class="topbar-user" onclick="toast('پروفایل: علی احمدی — مدیر سیستم','info')">
+    <div class="topbar-av">👑</div>
+    <div class="topbar-uname">علی احمدی</div>
+  </div>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showPage('chat',this)">💬 چت هوشمند</button>
+  <button class="nav-tab" onclick="showPage('dashboard',this)">📊 داشبورد</button>
+  <button class="nav-tab" onclick="showPage('twin',this)">🔁 Digital Twin</button>
+  <button class="nav-tab" onclick="showPage('alerts',this)">⚠️ هشدارها</button>
+  <button class="nav-tab" onclick="showPage('backup',this)">💾 بکاپ و سینک</button>
+  <button class="nav-tab" onclick="showPage('dbconnect',this)">🔌 اتصال DB</button>
+  <button class="nav-tab" onclick="showPage('voice',this)">🎤 دستورات صوتی</button>
+  <button class="nav-tab" onclick="showPage('features',this)">✨ امکانات جدید</button>
+  <button class="nav-tab" onclick="showPage('install',this)">📥 راهنمای نصب</button>
+</div>
+
+<!-- ════ CHAT ════ -->
+<div class="page active" id="page-chat">
+  <div class="chat-wrap">
+    <div class="chat-msgs" id="chatMsgs">
+      <div class="msg-row">
+        <div class="msg-av">🤖</div>
+        <div>
+          <div class="msg-bub ai">سلام! من دستیار هوشمند داده شما هستم. سوال را تایپ کنید یا دکمه 🎤 را نگه دارید تا با صدا بپرسید. همچنین می‌توانید 📷 برای تشخیص عیب از تصویر استفاده کنید.</div>
+          <div class="msg-time">۰۸:۰۰</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <div class="voice-status-bar" id="voiceStatusBar"></div>
+      <div class="chat-input-row">
+        <div class="voice-wave" id="voiceWave">
+          <div class="wv"></div><div class="wv"></div><div class="wv"></div><div class="wv"></div><div class="wv"></div>
+        </div>
+        <textarea class="chat-textarea" id="chatInput" rows="1" placeholder="سوال خود را بنویسید یا 🎤 نگه دارید..."
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+          oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,80)+'px'"></textarea>
+        <label class="img-label" title="📷 عکس برای تشخیص عیب">
+          📷<input type="file" accept="image/*" capture="environment" style="display:none" onchange="handleImage(this)">
+        </label>
+        <button class="voice-toggle-btn idle" id="voiceBtn" title="نگه دارید=ضبط | کلیک=زبان"
+          onmousedown="holdStart(event)" onmouseup="holdEnd()" onmouseleave="holdEnd()"
+          ontouchstart="holdStart(event);event.preventDefault()" ontouchend="holdEnd()">🎤</button>
+        <button class="chat-send-btn" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+        </button>
+      </div>
+      <div class="chips" id="chips">
+        <span class="chip" onclick="ask('خرابی‌های تکراری این ماه')">خرابی‌های تکراری</span>
+        <span class="chip" onclick="ask('پمپ P-003 چرا زیاد خراب میشه؟')">تشخیص مشکل</span>
+        <span class="chip" onclick="ask('قطعات بحرانی کم موجودی')">کمبود قطعه</span>
+        <span class="chip" onclick="ask('OEE این هفته چقدر است؟')">OEE هفته</span>
+        <span class="chip" onclick="ask('گزارش ماهانه مدیریتی بساز')">گزارش ماهانه</span>
+        <span class="chip v" onclick="ask('اگر یک شیفت اضافه کنیم تولید چقدر میشه؟')">🔮 شبیه‌سازی</span>
+        <span class="chip v" onclick="ask('داستان خرابی پمپ P-003 رو تعریف کن')">📖 داستان ناهنجاری</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ DASHBOARD ════ -->
+<div class="page" id="page-dashboard">
+  <div class="g4">
+    <div class="card"><div class="kpi-val">۸۷٪</div><div class="kpi-lbl">OEE این هفته</div><div class="kpi-ch up">▲ ۳٪ نسبت به هفته قبل</div></div>
+    <div class="card"><div class="kpi-val">۱۴۷</div><div class="kpi-lbl">دستور کار این ماه</div><div class="kpi-ch dn">▼ ۸ مورد معوق</div></div>
+    <div class="card"><div class="kpi-val">۲.۱٪</div><div class="kpi-lbl">نرخ ضایعات</div><div class="kpi-ch up">▲ بهتر از هدف ۳٪</div></div>
+    <div class="card"><div class="kpi-val">۷</div><div class="kpi-lbl">هشدار فعال</div><div class="kpi-ch dn">▼ ۳ مورد بحرانی</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-title">📊 خرابی به تفکیک دسته</div><div class="chart-box"><canvas id="failChart"></canvas></div></div>
+    <div class="card"><div class="card-title">📈 روند OEE ماهانه</div><div class="chart-box"><canvas id="oeeChart"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🔌 وضعیت دیتابیس‌ها</div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      <span class="badge badge-g">✅ SQL Server — ERP</span>
+      <span class="badge badge-g">✅ PostgreSQL — WMS</span>
+      <span class="badge badge-g">✅ Oracle — MES</span>
+      <span class="badge badge-o">⚠️ MongoDB — قطع</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════ DIGITAL TWIN ════ -->
+<div class="page" id="page-twin">
+  <div class="card" style="margin-bottom:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <div class="card-title" style="margin:0">🔁 Digital Twin — پایش لحظه‌ای تجهیزات</div>
+      <div style="font-size:11px;color:#6b7a8d">هر ۴ ثانیه بروز · کلیک روی تجهیز = تحلیل AI</div>
+    </div>
+  </div>
+  <div class="twin-grid" id="twinGrid"></div>
+  <div class="card">
+    <div class="card-title">📈 تاریخچه دمای پمپ P-003</div>
+    <div class="chart-box"><canvas id="twinChart"></canvas></div>
+  </div>
+</div>
+
+<!-- ════ ALERTS ════ -->
+<div class="page" id="page-alerts">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+    <div style="font-size:14px;font-weight:700">⚠️ هشدارهای فعال (۳ مورد)</div>
+    <div style="display:flex;gap:7px">
+      <button class="btn btn-p btn-sm" onclick="runScan()">🔄 اسکن هوشمند</button>
+      <button class="btn btn-s btn-sm" onclick="ask('همه هشدارهای بحرانی را تحلیل کن')">🧠 تحلیل AI</button>
+    </div>
+  </div>
+  <div class="alert-item crit">
+    <div class="alert-icon">🔴</div>
+    <div class="alert-body">
+      <div class="alert-name">خرابی بحرانی — پمپ P-003</div>
+      <div class="alert-msg">۵ بار خرابی در ۷ روز گذشته — بالاتر از آستانه ۳ بار</div>
+      <div class="alert-ai">🧠 علت احتمالی: سیل مکانیکی فرسوده · موجودی انبار: ۲ عدد · بدون اقدام → خرابی ظرف ۴۸ ساعت</div>
+      <div class="alert-btns">
+        <button class="btn btn-p btn-sm" onclick="ask('پمپ P-003 را کامل تحلیل کن')">تحلیل AI</button>
+        <button class="btn btn-s btn-sm" onclick="toast('دستور کار WO-2891 ساخته شد','ok')">ساخت WO</button>
+        <button class="btn btn-s btn-sm" onclick="ask('داستان خرابی P-003 رو تعریف کن')">📖 داستان</button>
+      </div>
+    </div>
+    <div class="alert-time">۰۸:۳۰</div>
+  </div>
+  <div class="alert-item high">
+    <div class="alert-icon">🟠</div>
+    <div class="alert-body">
+      <div class="alert-name">کمبود قطعه بحرانی — سیل مکانیکی ۳</div>
+      <div class="alert-msg">موجودی: ۲ عدد · نقطه سفارش: ۱۰ عدد · ظرف ۵ روز تمام</div>
+      <div class="alert-ai">🧠 پیشنهاد: سفارش فوری ۲۰ عدد از شرکت ایران بلبرینگ</div>
+      <div class="alert-btns">
+        <button class="btn btn-p btn-sm" onclick="toast('سفارش خرید ارسال شد','ok')">سفارش خرید</button>
+        <button class="btn btn-s btn-sm" onclick="ask('جایگزین سیل مکانیکی ۳ چیست؟')">جایگزین</button>
+      </div>
+    </div>
+    <div class="alert-time">۰۷:۰۰</div>
+  </div>
+  <div class="alert-item med">
+    <div class="alert-icon">🔵</div>
+    <div class="alert-body">
+      <div class="alert-name">PM معوق — کمپرسور C-001</div>
+      <div class="alert-msg">۱۵ روز از موعد PM گذشته · ریسک خرابی ۴۰٪ بالاتر</div>
+      <div class="alert-ai">🧠 بهترین زمان: فردا شیفت شب (کمترین بار تولید)</div>
+      <div class="alert-btns">
+        <button class="btn btn-p btn-sm" onclick="toast('PM برای فردا برنامه‌ریزی شد','ok')">برنامه PM</button>
+      </div>
+    </div>
+    <div class="alert-time">دیروز</div>
+  </div>
+</div>
+
+<!-- ════ BACKUP & SYNC ════ -->
+<div class="page" id="page-backup">
+  <div class="backup-status">
+    <div class="backup-status-icon" id="bsIcon">✅</div>
+    <div class="backup-status-info">
+      <div class="backup-status-title" id="bsTitle">آخرین بکاپ: امروز ۰۲:۰۰ · موفق</div>
+      <div class="backup-status-sub" id="bsSub">حجم کل: ۲۸۴MB · سینک سرور: ✅ · مدل‌ها: جداگانه</div>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      <button class="btn btn-p btn-sm" onclick="startBackup()">💾 بکاپ الان</button>
+      <button class="btn btn-s btn-sm" onclick="startSync()">🔄 سینک</button>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="card" style="margin-bottom:10px">
+        <div class="card-title">📦 آیتم‌های بکاپ</div>
+        <div class="backup-item">
+          <div class="backup-item-icon">🧠</div>
+          <div class="backup-item-info"><div class="backup-item-name">دانش‌نامه (ChromaDB)</div><div class="backup-item-meta">chroma_data/ · آخرین تغییر: ۲ ساعت پیش</div></div>
+          <div style="text-align:left"><div class="backup-item-size">۱۸۲MB</div><span class="badge badge-g" style="font-size:9px">✓ OK</span></div>
+        </div>
+        <div class="backup-item">
+          <div class="backup-item-icon">📄</div>
+          <div class="backup-item-info"><div class="backup-item-name">فایل‌های نالج (PDF/Word)</div><div class="backup-item-meta">knowledge/ · ۴۷ فایل</div></div>
+          <div style="text-align:left"><div class="backup-item-size">۹۴MB</div><span class="badge badge-g" style="font-size:9px">✓ OK</span></div>
+        </div>
+        <div class="backup-item">
+          <div class="backup-item-icon">👥</div>
+          <div class="backup-item-info"><div class="backup-item-name">دیتابیس کاربران</div><div class="backup-item-meta">ai_chat.db · کاربران + دسترسی</div></div>
+          <div style="text-align:left"><div class="backup-item-size">۴.۲MB</div><span class="badge badge-g" style="font-size:9px">✓ OK</span></div>
+        </div>
+        <div class="backup-item">
+          <div class="backup-item-icon">⚙️</div>
+          <div class="backup-item-info"><div class="backup-item-name">تنظیمات رمزگذاری‌شده (.env)</div><div class="backup-item-meta">رشته‌های اتصال دیتابیس</div></div>
+          <div style="text-align:left"><div class="backup-item-size">۳KB</div><span class="badge badge-g" style="font-size:9px">✓ OK</span></div>
+        </div>
+        <div class="backup-item">
+          <div class="backup-item-icon">🤖</div>
+          <div class="backup-item-info"><div class="backup-item-name">مدل‌های Ollama</div><div class="backup-item-meta">~/.ollama/ · قابل دانلود مجدد</div></div>
+          <div style="text-align:left"><div class="backup-item-size">۴.۸GB</div><span class="badge badge-o" style="font-size:9px">جداگانه</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⏰ زمان‌بندی خودکار</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <label style="display:flex;align-items:center;justify-content:space-between;font-size:12px;cursor:pointer">
+            <span>بکاپ روزانه (ساعت ۰۲:۰۰)</span>
+            <input type="checkbox" checked onchange="toast(this.checked?'بکاپ روزانه فعال شد':'غیرفعال شد','ok')">
+          </label>
+          <label style="display:flex;align-items:center;justify-content:space-between;font-size:12px;cursor:pointer">
+            <span>سینک هر ۶ ساعت</span>
+            <input type="checkbox" checked onchange="toast(this.checked?'سینک خودکار فعال':'غیرفعال','ok')">
+          </label>
+          <label style="display:flex;align-items:center;justify-content:space-between;font-size:12px;cursor:pointer">
+            <span>هشدار ایمیل اگه بکاپ ناموفق</span>
+            <input type="checkbox" checked>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:10px">
+        <div class="card-title">🖥️ سرورهای هدف</div>
+        <div class="server-item active">
+          <div class="server-dot ok"></div>
+          <div class="server-info"><div class="server-name">سرور اصلی (Production)</div><div class="server-meta">192.168.1.100 · Ubuntu 22.04</div></div>
+          <div class="server-ping">۱۲ms</div>
+        </div>
+        <div class="server-item">
+          <div class="server-dot ok"></div>
+          <div class="server-info"><div class="server-name">سرور پشتیبان</div><div class="server-meta">192.168.1.101 · CentOS 7</div></div>
+          <div class="server-ping">۱۸ms</div>
+        </div>
+        <div class="server-item">
+          <div class="server-dot off"></div>
+          <div class="server-info"><div class="server-name">سرور شعبه تهران</div><div class="server-meta">10.0.0.50 · آفلاین</div></div>
+          <div class="server-ping" style="color:#6b7a8d">timeout</div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:9px">
+          <button class="btn btn-p btn-sm" onclick="startSync()">🔄 سینک همه</button>
+          <button class="btn btn-s btn-sm" onclick="toast('سرور جدید اضافه شد','ok')">➕ سرور جدید</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="justify-content:space-between">
+          📋 لاگ عملیات
+          <button class="btn btn-s btn-sm" onclick="document.getElementById('syncLog').innerHTML='<span class=log-info># پاک شد</span>'">🗑</button>
+        </div>
+        <div class="sync-log" id="syncLog">
+<span class="log-ok">[۰۸:۰۰] ✅ بکاپ روزانه کامل — ۲۸۴MB</span>
+<span class="log-ok">[۰۸:۰۱] ✅ انتقال به 192.168.1.100 موفق</span>
+<span class="log-ok">[۰۶:۰۰] ✅ سینک ChromaDB — ۱۸۲MB</span>
+<span class="log-warn">[۰۶:۰۱] ⚠️ سرور تهران آفلاین — رد شد</span>
+<span class="log-ok">[۰۲:۰۰] ✅ بکاپ دیروز موفق — ۲۷۸MB</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🚀 انتقال به سرور جدید — دستورات آماده</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div>
+        <div style="font-size:11px;font-weight:600;color:#6b7a8d;margin-bottom:4px">۱. ارسال بکاپ:</div>
+        <div class="code"><button class="code-copy" onclick="copyCode(this)">کپی</button>scp /backup/ai-chat-backup-*.tar.gz user@NEW_SERVER_IP:/home/user/</div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:600;color:#6b7a8d;margin-bottom:4px">۲. نصب روی سرور جدید:</div>
+        <div class="code"><button class="code-copy" onclick="copyCode(this)">کپی</button>curl -fsSL https://ollama.com/install.sh | sh
+pip install fastapi uvicorn sqlalchemy langchain chromadb</div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:600;color:#6b7a8d;margin-bottom:4px">۳. بازیابی بکاپ و اجرا:</div>
+        <div class="code"><button class="code-copy" onclick="copyCode(this)">کپی</button>tar -xzf ai-chat-backup-*.tar.gz
+cp -r ai-chat-*/chroma_data ai-chat-*/knowledge ai-chat-*/.env ./
+uvicorn main:app --host 0.0.0.0 --port 8000</div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:600;color:#6b7a8d;margin-bottom:4px">۴. اضافه کردن دیتابیس جدید بعداً:</div>
+        <div class="code"><button class="code-copy" onclick="copyCode(this)">کپی</button># در .env اضافه کنید:
+DB_NEW_MODULE=postgresql://user:pass@host:5432/new_db
+# آموزش نالج جدید:
+python -c "from rag_engine import KnowledgeBase; kb=KnowledgeBase(); kb.add_folder('knowledge/new/')"</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ DB CONNECT ════ -->
+<div class="page" id="page-dbconnect">
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">🔌 دیتابیس‌های متصل</div>
+      <div class="server-item active"><div style="width:10px;height:10px;border-radius:50%;background:#22c55e;flex-shrink:0"></div><div class="server-info"><div class="server-name">SQL Server — ERP</div><div class="server-meta">192.168.1.10:1433 · ۱۲ جدول</div></div><span class="badge badge-g">متصل</span></div>
+      <div class="server-item"><div style="width:10px;height:10px;border-radius:50%;background:#22c55e;flex-shrink:0"></div><div class="server-info"><div class="server-name">PostgreSQL — WMS</div><div class="server-meta">192.168.1.11:5432 · ۸ جدول</div></div><span class="badge badge-g">متصل</span></div>
+      <div class="server-item"><div style="width:10px;height:10px;border-radius:50%;background:#22c55e;flex-shrink:0"></div><div class="server-info"><div class="server-name">Oracle — MES</div><div class="server-meta">192.168.1.12:1521 · ۱۵ جدول</div></div><span class="badge badge-g">متصل</span></div>
+      <div class="server-item"><div style="width:10px;height:10px;border-radius:50%;background:#ef4444;flex-shrink:0"></div><div class="server-info"><div class="server-name">MongoDB — CRM</div><div class="server-meta">192.168.1.13:27017</div></div><span class="badge badge-r">خطا</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">➕ اتصال دیتابیس جدید</div>
+      <div class="fg"><label class="fl">نوع دیتابیس</label>
+        <select class="fi" id="dbType" onchange="updateConnStr()">
+          <option value="mssql">SQL Server (MSSQL)</option>
+          <option value="postgresql">PostgreSQL</option>
+          <option value="oracle">Oracle</option>
+          <option value="mysql">MySQL / MariaDB</option>
+          <option value="mongodb">MongoDB</option>
+          <option value="sqlite">SQLite</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+        <div class="fg"><label class="fl">آدرس سرور</label><input class="fi ltr" id="dbHost" value="192.168.1.10" oninput="updateConnStr()"></div>
+        <div class="fg"><label class="fl">پورت</label><input class="fi ltr" id="dbPort" value="1433" oninput="updateConnStr()"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+        <div class="fg"><label class="fl">نام دیتابیس</label><input class="fi ltr" id="dbName" placeholder="erp_db" oninput="updateConnStr()"></div>
+        <div class="fg"><label class="fl">کاربری</label><input class="fi ltr" id="dbUser" placeholder="sa" oninput="updateConnStr()"></div>
+      </div>
+      <div class="fg"><label class="fl">رشته اتصال (خودکار)</label><input class="fi ltr" id="dbConnStr" style="background:#f7f8fa;font-family:monospace;font-size:10px" readonly></div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <button class="btn btn-p" onclick="testDbConn()">🔌 تست اتصال</button>
+        <button class="btn btn-s" onclick="toast('اتصال ذخیره شد ✓','ok')">💾 ذخیره</button>
+      </div>
+      <div id="dbConnResult" style="display:none;margin-top:8px;border-radius:8px;padding:8px 11px;font-size:12px"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📋 رشته‌های اتصال نمونه</div>
+    <div class="code"><button class="code-copy" onclick="copyCode(this)">کپی</button># SQL Server:
+mssql+pyodbc://sa:pass@host:1433/db?driver=ODBC+Driver+17+for+SQL+Server
+
+# PostgreSQL:
+postgresql://user:pass@host:5432/db
+
+# Oracle:
+oracle+cx_oracle://user:pass@host:1521/SID
+
+# MySQL:
+mysql+pymysql://user:pass@host:3306/db
+
+# MongoDB:
+mongodb://user:pass@host:27017/db</div>
+  </div>
+</div>
+
+<!-- ════ VOICE COMMANDS ════ -->
+<div class="page" id="page-voice">
+  <div class="card" style="margin-bottom:12px;background:linear-gradient(135deg,#1a6b5c,#2d9e87);color:#fff">
+    <div style="font-size:16px;font-weight:700;margin-bottom:5px">🎤 راهنمای کامل فرمان‌های صوتی</div>
+    <div style="font-size:12px;opacity:.9;line-height:1.8">
+      <strong>نگه دارید</strong> دکمه 🎤 در چت → شروع ضبط · رها کنید → ارسال خودکار<br>
+      پشتیبانی از <strong>فارسی · English · العربية</strong> (با کلیک کوتاه روی 🎤 زبان را انتخاب کنید)<br>
+      در محیط سرور: Whisper آفلاین — در مرورگر: Web Speech API
+    </div>
+  </div>
+  <div class="vc-group">
+    <div class="vc-group-title">📊 گزارش و آمار</div>
+    <div class="vc-grid" id="vcGrid1"></div>
+  </div>
+  <div class="vc-group">
+    <div class="vc-group-title">🔍 تشخیص و تحلیل</div>
+    <div class="vc-grid" id="vcGrid2"></div>
+  </div>
+  <div class="vc-group">
+    <div class="vc-group-title">🔮 پیش‌بینی و شبیه‌سازی</div>
+    <div class="vc-grid" id="vcGrid3"></div>
+  </div>
+  <div class="vc-group">
+    <div class="vc-group-title">⚠️ هشدار و اقدام</div>
+    <div class="vc-grid" id="vcGrid4"></div>
+  </div>
+</div>
+
+<!-- ════ NEW FEATURES ════ -->
+<div class="page" id="page-features">
+  <div class="g2" style="margin-bottom:12px">
+    <!-- Pattern Memory -->
+    <div class="card">
+      <div class="card-title">🧠 حافظه الگو (Pattern Memory)</div>
+      <div style="font-size:12px;color:#6b7a8d;line-height:1.7;margin-bottom:10px">سیستم رفتار شما را یاد می‌گیرد و قبل از تایپ، سوالات احتمالی را پیشنهاد می‌دهد</div>
+      <div style="font-size:11px;font-weight:600;color:#6b7a8d;margin-bottom:6px">پیشنهادهای شخصی‌شده برای شما:</div>
+      <div class="pattern-list">
+        <div class="pattern-item" onclick="ask('خرابی‌های هفته گذشته')"><div class="pattern-icon">⭐</div><div class="pattern-text">خرابی‌های هفته گذشته</div><div class="pattern-count">۱۲ بار پرسیده</div></div>
+        <div class="pattern-item" onclick="ask('OEE این ماه')"><div class="pattern-icon">📊</div><div class="pattern-text">OEE این ماه</div><div class="pattern-count">۸ بار پرسیده</div></div>
+        <div class="pattern-item" onclick="ask('قطعات بحرانی')"><div class="pattern-icon">⚠️</div><div class="pattern-text">قطعات بحرانی</div><div class="pattern-count">۶ بار پرسیده</div></div>
+        <div class="pattern-item" onclick="ask('گزارش هفتگی')"><div class="pattern-icon">🔥</div><div class="pattern-text">گزارش هفتگی (ترند همه)</div><div class="pattern-count">۲۴ بار — پرطرفدار</div></div>
+      </div>
+    </div>
+    <!-- Dashboard Builder -->
+    <div class="card">
+      <div class="card-title">🏗️ داشبورد‌ساز هوشمند</div>
+      <div style="font-size:12px;color:#6b7a8d;line-height:1.7;margin-bottom:10px">بگویید چه داشبوردی می‌خواهید — AI خودکار می‌سازد</div>
+      <div class="db-builder-input">
+        <textarea id="dbBuilderInput" placeholder="مثال: داشبورد OEE و خرابی‌ها و موجودی بحرانی..."></textarea>
+        <button class="btn btn-p" onclick="buildDashboard()">✨ بساز</button>
+      </div>
+      <div id="dbBuilderResult" style="display:none">
+        <div class="built-widget">
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px">📊 KPI Card — OEE روزانه</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="font-size:28px;font-weight:700;color:#1a6b5c">۸۷٪</div>
+            <span class="badge badge-g">▲ ۳٪</span>
+          </div>
+        </div>
+        <div class="built-widget">
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px">📋 جدول هشدارهای بحرانی</div>
+          <div style="font-size:11px;color:#6b7a8d">۳ مورد بحرانی · ۴ مورد هشدار</div>
+        </div>
+        <div style="font-size:11px;color:#1a6b5c;margin-top:6px">✅ داشبورد ساخته و ذخیره شد — <a href="#" onclick="toast('داشبورد در صفحه شما اضافه شد','ok')">نمایش کامل</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anomaly Storyteller -->
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-title">📖 داستان‌ساز ناهنجاری (Anomaly Storyteller)</div>
+    <div style="font-size:12px;color:#6b7a8d;margin-bottom:10px">به جای فقط گفتن «این عدد غیرعادی است» — یک روایت کامل با timeline بصری می‌سازد</div>
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-right:3px solid #1a6b5c;border-radius:8px;padding:11px;font-size:12.5px;line-height:1.9;margin-bottom:10px">
+      🔍 <strong>داستان پمپ P-003:</strong><br>
+      دیروز ساعت ۱۴:۳۰ اتفاق جالبی افتاد — دمای پمپ P-003 در کمتر از ۱۵ دقیقه از ۶۵ به ۸۸ درجه رسید.
+      این دقیقاً همان الگویی است که ۳ ماه پیش، ۴۸ ساعت قبل از خرابی بزرگ، دیده بودیم.
+      بر اساس دانش فنی، این نشانه کلاسیک فرسودگی سیل مکانیکی است. <strong>توصیه: بازرسی فوری قبل از شیفت فردا.</strong>
+    </div>
+    <div style="font-size:11px;font-weight:600;color:#6b7a8d;margin-bottom:6px">Timeline ۳۰ روز اخیر:</div>
+    <div class="story-timeline" id="storyTimeline"></div>
+    <button class="btn btn-s btn-sm" style="margin-top:8px" onclick="ask('داستان خرابی پمپ P-003 رو تعریف کن')">🧠 تحلیل کامل AI</button>
+  </div>
+
+  <!-- What-If Simulator -->
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-title">🔮 شبیه‌ساز «اگر-آنگاه» (What-If)</div>
+    <div style="font-size:12px;color:#6b7a8d;margin-bottom:10px">سناریوهای فرضی را بر اساس داده واقعی شبیه‌سازی کنید</div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="btn btn-s btn-sm" onclick="ask('اگر یک شیفت اضافه کنیم تولید چقدر میشه؟')">➕ شیفت اضافه</button>
+      <button class="btn btn-s btn-sm" onclick="ask('اگر بودجه نگهداری ۲۰٪ کم بشه چه ریسکی داریم؟')">📉 کاهش بودجه</button>
+      <button class="btn btn-s btn-sm" onclick="ask('اگر پمپ P-007 را تعویض کنیم OEE چقدر میشه؟')">🔄 تعویض تجهیز</button>
+    </div>
+    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px;font-size:12px;line-height:1.7">
+      💡 <strong>نمونه نتیجه:</strong> «اگر یک شیفت اضافه کنیم، تولید احتمالاً ۱۸-۲۲٪ افزایش می‌یابد (سطح اطمینان: متوسط). ریسک: افزایش ۳۵٪ احتمال خرابی C-001 به دلیل PM معوق.»
+    </div>
+  </div>
+
+  <!-- Voice Briefing -->
+  <div class="card">
+    <div class="card-title">🎙️ خلاصه صوتی روزانه</div>
+    <div style="font-size:12px;color:#6b7a8d;margin-bottom:10px">هر صبح یک فایل صوتی ۲ دقیقه‌ای خودکار تولید می‌شود — مثل پادکست شخصی کارخانه شما</div>
+    <div style="background:#f7f8fa;border:1px solid #e2e6ea;border-radius:10px;padding:12px;margin-bottom:8px">
+      <div style="font-size:11px;font-weight:700;color:#6b7a8d;margin-bottom:6px">📻 خلاصه امروز ۰۸:۰۰</div>
+      <div style="font-size:13px;line-height:1.9">سلام! صبح بخیر. دیشب ۳ رویداد مهم داشتیم: پمپ P-003 دوباره خراب شد، موجودی سیل مکانیکی به ۲ عدد رسید، و کمپرسور C-001 هنوز PM معوق دارد. OEE دیروز ۸۷٪ بود — بالاتر از هدف. روز خوبی داشته باشید!</div>
+      <div style="display:flex;gap:7px;margin-top:8px">
+        <button class="btn btn-p btn-sm" onclick="toast('فایل صوتی دانلود شد (نیاز به piper-tts)','ok')">▶ پخش</button>
+        <button class="btn btn-s btn-sm" onclick="toast('به ایمیل ارسال شد','ok')">📧 ارسال</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ INSTALL ════ -->
+<div class="page" id="page-install">
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-title">🖥️ انتخاب مدل بر اساس سخت‌افزار</div>
+    <div style="overflow-x:auto">
+      <table class="tbl" style="min-width:420px">
+        <tr><th>سخت‌افزار</th><th>RAM</th><th>مدل پیشنهادی</th><th>سرعت پاسخ</th></tr>
+        <tr><td>فقط CPU</td><td>۸GB</td><td style="font-family:monospace;font-size:11px">qwen2.5:3b</td><td>~۳۰ ثانیه</td></tr>
+        <tr><td>فقط CPU</td><td>۱۶GB</td><td style="font-family:monospace;font-size:11px">qwen2.5:7b-instruct-q4_K_M ⭐</td><td>~۶۰ ثانیه</td></tr>
+        <tr><td>فقط CPU</td><td>۳۲GB</td><td style="font-family:monospace;font-size:11px">qwen2.5:14b-instruct-q4_K_M</td><td>~۹۰ ثانیه</td></tr>
+        <tr><td>GPU 6GB</td><td>۱۶GB</td><td style="font-family:monospace;font-size:11px">qwen2.5:7b ⭐</td><td>~۵ ثانیه</td></tr>
+        <tr><td>GPU 12GB</td><td>۱۶GB</td><td style="font-family:monospace;font-size:11px">qwen2.5:14b</td><td>~۸ ثانیه</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="step"><div class="step-num">۱</div><div class="step-body"><div class="step-title">نصب Ollama</div><div class="step-desc">موتور اجرای AI آفلاین</div><div class="code"><button class="code-copy" onclick="copyCode(this)">کپی</button>curl -fsSL https://ollama.com/install.sh | sh</div></div></div>
+  <div class="step"><div class="step-num">۲</div><div class="step-body"><div class="step-title">دانلود مدل‌های AI</div><div class="step-desc">زبانی + Embedding + Vision (تشخیص عیب از تصویر)</div><div class="code"><button class="code-copy" onclick="copyCode(this)">کپی</button>ollama pull qwen2.5:7b-instruct-q4_K_M
+ollama pull nomic-embed-text
+ollama pull llava:7b</div></div></div>
+  <div class="step"><div class="step-num">۳</div><div class="step-body"><div class="step-title">نصب Python و کتابخانه‌ها</div><div class="code"><button class="code-copy" onclick="copyCode(this)">کپی</button>pip install fastapi uvicorn sqlalchemy langchain \
+  langchain-community langchain-ollama chromadb \
+  PyMuPDF python-docx openpyxl passlib python-jose \
+  pyodbc cx_Oracle pymysql psycopg2-binary pymongo \
+  openai-whisper reportlab matplotlib apscheduler ldap3</div></div></div>
+  <div class="step"><div class="step-num">۴</div><div class="step-body"><div class="step-title">تنظیم .env</div><div class="code"><button class="code-copy" onclick="copyCode(this)">کپی</button>LLM_MODEL=qwen2.5:7b-instruct-q4_K_M
+EMBED_MODEL=nomic-embed-text
+CPU_ONLY=true
+NUM_THREADS=8
+DB_WORKORDER=mssql+pyodbc://sa:pass@host:1433/erp?driver=ODBC+Driver+17+for+SQL+Server
+DB_WAREHOUSE=postgresql://user:pass@host:5432/wms
+DB_PRODUCTION=oracle+cx_oracle://user:pass@host:1521/MESDB
+SECRET_KEY=your-secret-key-change-this
+ALERT_EMAILS=manager@company.com</div></div></div>
+  <div class="step"><div class="step-num">۵</div><div class="step-body"><div class="step-title">آموزش نالج فارسی</div><div class="step-desc">۶ دسته نالج را آموزش دهید: مستندات فنی · رویه‌ها · قوانین بیزینس · دانش تجربی · نمونه SQL · واژه‌نامه</div><div class="code"><button class="code-copy" onclick="copyCode(this)">کپی</button>mkdir -p knowledge/{technical,procedures,business,tribal_knowledge,sql_examples,farsi_pdfs}
+cp /path/to/*.pdf knowledge/farsi_pdfs/
+python -c "
+from rag_engine import KnowledgeBase
+kb = KnowledgeBase()
+kb.add_folder('knowledge/technical',  tag='technical')
+kb.add_folder('knowledge/business',   tag='business')
+kb.add_folder('knowledge/farsi_pdfs', tag='farsi')
+print(f'✅ {kb.count()} تکه دانش یاد گرفته شد')
+"</div></div></div>
+  <div class="step"><div class="step-num">۶</div><div class="step-body"><div class="step-title">اجرا و تست</div><div class="code"><button class="code-copy" onclick="copyCode(this)">کپی</button>python seed.py
+uvicorn main:app --host 0.0.0.0 --port 8000
+curl http://localhost:8000/api/health</div></div></div>
+  <div class="step"><div class="step-num">۷</div><div class="step-body"><div class="step-title">بکاپ اولیه و زمان‌بندی</div><div class="code"><button class="code-copy" onclick="copyCode(this)">کپی</button>bash backup.sh
+(crontab -l 2>/dev/null; echo "0 2 * * * /app/backup.sh") | crontab -</div></div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════ CHARTS ══════
+window.addEventListener('DOMContentLoaded', function(){
+  var fc = document.getElementById('failChart');
+  var oc = document.getElementById('oeeChart');
+  var tc = document.getElementById('twinChart');
+  if(fc) new Chart(fc,{type:'bar',data:{labels:['مکانیک','برق','پمپ','ابزار','عمران'],datasets:[{data:[38,24,19,12,7],backgroundColor:['#1a6b5c','#2d9e87','#f0a500','#3b82f6','#8b5cf6'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{family:'Vazirmatn',size:9}}},x:{ticks:{font:{family:'Vazirmatn',size:9}}}}}});
+  if(oc) new Chart(oc,{type:'line',data:{labels:['فرو','ارد','خرد','تیر'],datasets:[{data:[82,79,85,87],borderColor:'#1a6b5c',backgroundColor:'rgba(26,107,92,.1)',borderWidth:2,fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#1a6b5c'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:70,max:95,ticks:{font:{family:'Vazirmatn',size:9},callback:function(v){return v+'٪'}}},x:{ticks:{font:{family:'Vazirmatn',size:9}}}}}});
+  if(tc){var labels=[],data=[];for(var i=30;i>=0;i--){labels.push(i===0?'امروز':i+'روز پیش');data.push(60+Math.random()*20+(i<5?20:0));}new Chart(tc,{type:'line',data:{labels:labels,datasets:[{data:data,borderColor:'#1a6b5c',backgroundColor:'rgba(26,107,92,.08)',borderWidth:2,fill:true,tension:.3,pointRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:false,ticks:{font:{family:'Vazirmatn',size:9},callback:function(v){return v+'°'}}},x:{ticks:{font:{family:'Vazirmatn',size:9},maxRotation:45},display:false}}}});}
+  renderTwin();
+  setInterval(updateTwin,4000);
+  renderVoiceCommands();
+  renderStoryTimeline();
+  updateConnStr();
+});
+
+// ══════ PAGE NAV ══════
+function showPage(name,tab){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active');});
+  var pg = document.getElementById('page-'+name);
+  if(pg) pg.classList.add('active');
+  if(tab) tab.classList.add('active');
+}
+
+// ══════ CHAT ══════
+var msgCount=0, charts={};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function nowTime(){return new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});}
+function scrollBottom(){var c=document.getElementById('chatMsgs');c.scrollTop=c.scrollHeight;}
+function ask(q){showPage('chat',document.querySelector('.nav-tab'));document.getElementById('chatInput').value=q;sendMessage();}
+
+function sendMessage(){
+  var inp=document.getElementById('chatInput');
+  var text=inp.value.trim(); if(!text) return;
+  var c=document.getElementById('chatMsgs');
+  var ur=document.createElement('div'); ur.className='msg-row user';
+  ur.innerHTML='<div class="msg-av user">👑</div><div><div class="msg-bub user">'+esc(text)+'</div><div class="msg-time">'+nowTime()+'</div></div>';
+  c.appendChild(ur); inp.value=''; inp.style.height='auto'; scrollBottom();
+  var tr=document.createElement('div'); tr.className='msg-row'; tr.id='typingRow';
+  tr.innerHTML='<div class="msg-av">🤖</div><div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  c.appendChild(tr); scrollBottom();
+  setTimeout(function(){buildReply(text);},1300);
+}
+
+function buildReply(q){
+  var tr=document.getElementById('typingRow'); if(tr) tr.remove();
+  msgCount++;
+  var cid='chart_'+msgCount;
+  var c=document.getElementById('chatMsgs');
+  var row=document.createElement('div'); row.className='msg-row';
+  row.innerHTML='<div class="msg-av">🤖</div><div style="max-width:84%">'
+    +'<div class="msg-bub ai">✅ نتیجه تحلیل برای: <em>'+esc(q)+'</em></div>'
+    +'<div class="r-card"><div class="r-card-hdr"><div class="r-card-tit">📊 شاخص‌های کلیدی</div>'
+    +'<div class="r-btns"><button class="r-btn" onclick="toast(\'PNG دانلود شد\',\'ok\')">🖼 PNG</button>'
+    +'<button class="r-btn" onclick="toast(\'CSV دانلود شد\',\'ok\')">📥 CSV</button>'
+    +'<button class="r-btn" onclick="toast(\'PDF ساخته شد\',\'ok\')">📄 PDF</button></div></div>'
+    +'<div class="kpis"><div class="kpi-mini"><div class="kpi-mini-v">۱۴۷</div><div class="kpi-mini-l">رکورد</div><div class="kpi-mini-c" style="color:#22c55e">▲۱۲٪</div></div>'
+    +'<div class="kpi-mini"><div class="kpi-mini-v">۲۳</div><div class="kpi-mini-l">جاری</div><div class="kpi-mini-c">—</div></div>'
+    +'<div class="kpi-mini"><div class="kpi-mini-v">۵</div><div class="kpi-mini-l">معوق</div><div class="kpi-mini-c" style="color:#ef4444">▼فوری</div></div></div>'
+    +'<canvas id="'+cid+'" height="120"></canvas></div>'
+    +'<div class="ai-analysis"><div class="ai-analysis-title">🧠 تحلیل هوشمند</div>روند کلی مثبت است. ۵ مورد معوق نیاز به پیگیری فوری دارد. پیشنهاد: بررسی علت معوق‌ها تا پایان شیفت جاری.</div>'
+    +'<div class="chips" style="margin-top:6px">'
+    +'<span class="chip" onclick="ask(\'علت اصلی معوق‌ها چیست؟\')">علت معوق‌ها</span>'
+    +'<span class="chip" onclick="ask(\'مقایسه با ماه قبل\')">مقایسه ماه قبل</span>'
+    +'<span class="chip" onclick="ask(\'پیش‌بینی هفته آینده\')">پیش‌بینی</span></div>'
+    +'<div class="msg-time">'+nowTime()+'</div></div>';
+  c.appendChild(row); scrollBottom();
+  setTimeout(function(){
+    var cv=document.getElementById(cid); if(!cv) return;
+    var ch=new Chart(cv,{type:'bar',data:{labels:['هفته ۱','هفته ۲','هفته ۳','هفته ۴'],datasets:[{data:[34,28,45,40],backgroundColor:['#1a6b5c','#2d9e87','#f0a500','#3b82f6'],borderRadius:5}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{family:'Vazirmatn',size:9}}},x:{ticks:{font:{family:'Vazirmatn',size:9}}}}}});
+    charts[cid]=ch;
+  },60);
+}
+
+// ══════ VOICE ══════
+var recognition=null, isRec=false, holdTimer=null, holdFired=false;
+var voiceLang='fa-IR';
+
+function initSR(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR) return;
+  recognition=new SR();
+  recognition.continuous=false; recognition.interimResults=true; recognition.lang=voiceLang;
+  recognition.onstart=function(){isRec=true;setVoiceUI('rec');};
+  recognition.onresult=function(e){
+    var interim='',final='';
+    for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)final+=e.results[i][0].transcript;else interim+=e.results[i][0].transcript;}
+    var inp=document.getElementById('chatInput');
+    inp.value=final||interim; inp.style.height='auto'; inp.style.height=Math.min(inp.scrollHeight,80)+'px';
+    showVoiceStatus(interim?'🎤 '+interim:'');
+  };
+  recognition.onend=function(){
+    isRec=false; setVoiceUI('idle');
+    var t=document.getElementById('chatInput').value.trim();
+    if(t){showVoiceStatus('✅ ارسال...');setTimeout(function(){sendMessage();hideVoiceStatus();},500);}
+  };
+  recognition.onerror=function(e){isRec=false;setVoiceUI('idle');toast('خطای میکروفن: '+e.error,'err');};
+}
+initSR();
+
+function holdStart(e){
+  holdFired=false;
+  holdTimer=setTimeout(function(){holdFired=true;startRecording();},300);
+}
+function holdEnd(){clearTimeout(holdTimer);if(isRec) stopRecording();}
+
+function startRecording(){
+  if(recognition){recognition.lang=voiceLang;try{recognition.start();}catch(e){}}
+  document.getElementById('voiceWave').classList.add('show');
+  document.getElementById('chatInput').classList.add('rec');
+  showVoiceStatus('🔴 در حال ضبط — رها کنید تا ارسال شود');
+}
+function stopRecording(){
+  if(recognition&&isRec) recognition.stop();
+  document.getElementById('voiceWave').classList.remove('show');
+  document.getElementById('chatInput').classList.remove('rec');
+}
+function setVoiceUI(s){
+  var btn=document.getElementById('voiceBtn');
+  if(s==='rec'){btn.className='voice-toggle-btn rec';btn.textContent='⏹';}
+  else{btn.className='voice-toggle-btn idle';btn.textContent='🎤';}
+}
+function showVoiceStatus(m){var e=document.getElementById('voiceStatusBar');if(m){e.textContent=m;e.classList.add('show');}else e.classList.remove('show');}
+function hideVoiceStatus(){setTimeout(function(){showVoiceStatus('');},1200);}
+function handleImage(inp){if(!inp.files[0]) return;toast('📷 در حال تحلیل تصویر...','info');setTimeout(function(){ask('عیب این قطعه را از تصویر تشخیص بده');},600);}
+
+// ══════ TWIN ══════
+var EQUIPS=[{n:'پمپ P-003',h:42,s:'crit',t:88,v:5.2},{n:'موتور M-001',h:91,s:'ok',t:67,v:2.1},{n:'کمپرسور C-001',h:74,s:'warn',t:78,v:3.8},{n:'گیربکس G-002',h:95,s:'ok',t:58,v:1.4},{n:'فن V-005',h:88,s:'ok',t:45,v:2.8},{n:'پمپ P-007',h:67,s:'warn',t:82,v:4.1}];
+function renderTwin(){
+  var g=document.getElementById('twinGrid'); if(!g) return;
+  g.innerHTML=EQUIPS.map(function(e){
+    return '<div class="twin-card '+e.s+'" onclick="ask(\''+e.n+' را تحلیل کامل کن\')">'
+      +'<div class="twin-name">'+e.n+'</div>'
+      +'<div class="twin-health" style="color:'+(e.s==='ok'?'#22c55e':e.s==='warn'?'#f97316':'#ef4444')+'">'+e.h+'٪</div>'
+      +'<span class="twin-status '+e.s+'">'+(e.s==='ok'?'سالم':e.s==='warn'?'هشدار':'بحرانی')+'</span>'
+      +'<div class="twin-sensors">'
+      +'<div class="ts"><div class="ts-l">دما (°C)</div><div class="ts-v '+(e.t>80?'crit':e.t>70?'warn':'ok')+'">'+e.t.toFixed(0)+'</div></div>'
+      +'<div class="ts"><div class="ts-l">ارتعاش</div><div class="ts-v '+(e.v>4?'crit':e.v>3?'warn':'ok')+'">'+e.v.toFixed(1)+'</div></div>'
+      +'</div></div>';
+  }).join('');
+}
+function updateTwin(){
+  EQUIPS.forEach(function(e){e.t+=(Math.random()-.45)*2;e.v+=(Math.random()-.48)*.3;e.t=Math.max(40,Math.min(95,e.t));e.v=Math.max(.5,Math.min(6,e.v));});
+  renderTwin();
+}
+
+// ══════ VOICE COMMANDS ══════
+var VC_DATA={
+  1:[{t:'فروش امروز چقدر است',d:'گزارش فروش روز جاری'},{t:'خرابی‌های این هفته',d:'لیست ۷ روز اخیر'},{t:'OEE این ماه',d:'شاخص اثربخشی'},{t:'گزارش ماهانه تولید',d:'خلاصه ماه جاری'}],
+  2:[{t:'چرا پمپ P-003 خراب می‌شود',d:'تشخیص علت خرابی'},{t:'موجودی قطعات بحرانی',d:'زیر حد هشدار'},{t:'مقایسه خط A و B',d:'مقایسه عملکرد'},{t:'تحلیل ضایعات این ماه',d:'ریشه‌یابی'}],
+  3:[{t:'اگر یک شیفت اضافه کنیم',d:'تأثیر بر تولید'},{t:'اگر بودجه ۲۰٪ کم شود',d:'ریسک‌های احتمالی'},{t:'پیش‌بینی تولید هفته آینده',d:'بر اساس روند'},{t:'بهترین زمان برای PM',d:'پیشنهاد زمان‌بندی'}],
+  4:[{t:'هشدارهای بحرانی امروز',d:'موارد فوری'},{t:'PM های معوق کدامند',d:'سرویس‌های تأخیری'},{t:'کمبود قطعه یدکی',d:'زیر نقطه سفارش'},{t:'داستان خرابی P-003 رو تعریف کن',d:'روایت ناهنجاری'}]
+};
+function renderVoiceCommands(){
+  for(var g=1;g<=4;g++){
+    var el=document.getElementById('vcGrid'+g); if(!el) continue;
+    var cmds=VC_DATA[g]||[];
+    el.innerHTML=cmds.map(function(c){return '<div class="vc-card" onclick="ask(\''+c.t+'\')">'
+      +'<div class="vc-text">«'+c.t+'»</div>'
+      +'<div class="vc-desc">'+c.d+'</div>'
+      +'<button class="vc-try" onclick="event.stopPropagation();ask(\''+c.t+'\')">▶ امتحان</button>'
+      +'</div>';}).join('');
+  }
+}
+
+// ══════ STORY TIMELINE ══════
+function renderStoryTimeline(){
+  var el=document.getElementById('storyTimeline'); if(!el) return;
+  var data=[1,0,2,0,1,0,0,3,0,1,2,0,0,1,0,5,2,0,1,0,0,2,1,0,3,0,1,0,2,5,0];
+  el.innerHTML=data.map(function(v,i){
+    var h=Math.max(8,v*20);
+    var isA=(v>=3);
+    return '<div class="tl-bar">'
+      +'<div class="tl-bar-inner'+(isA?' anomaly':'')+'" style="height:'+h+'px;background:'+(isA?'#ef4444':v>1?'#f97316':'#1a6b5c')+'"></div>'
+      +'<div class="tl-date">'+(i===30?'امروز':(30-i)+'روز')+'</div>'
+      +'</div>';
+  }).join('');
+}
+
+// ══════ BACKUP ══════
+function startBackup(){
+  toast('⏳ بکاپ شروع شد...','info');
+  document.getElementById('bsIcon').textContent='⏳';
+  document.getElementById('bsTitle').textContent='در حال بکاپ...';
+  var log=document.getElementById('syncLog');
+  var steps=[['✅ ChromaDB بکاپ شد — ۱۸۲MB','ok'],['✅ فایل‌های نالج — ۹۴MB','ok'],['✅ دیتابیس کاربران — ۴.۲MB','ok'],['✅ تنظیمات رمزگذاری شد','ok'],['✅ بکاپ کامل — ۲۸۴MB ✓','ok']];
+  var i=0;
+  var iv=setInterval(function(){
+    if(i>=steps.length){clearInterval(iv);document.getElementById('bsIcon').textContent='✅';document.getElementById('bsTitle').textContent='بکاپ موفق: '+nowTime();toast('✅ بکاپ کامل شد — ۲۸۴MB','ok');return;}
+    var span=document.createElement('span');
+    span.className='log-'+steps[i][1]; span.textContent='['+nowTime()+'] '+steps[i][0];
+    log.appendChild(span); log.scrollTop=log.scrollHeight; i++;
+  },600);
+}
+
+function startSync(){
+  toast('🔄 سینک سرور شروع شد...','info');
+  var log=document.getElementById('syncLog');
+  setTimeout(function(){
+    ['✅ اتصال به 192.168.1.100','✅ ChromaDB انتقال یافت','✅ نالج انتقال یافت','⚠️ سرور تهران آفلاین — رد شد'].forEach(function(m,j){
+      setTimeout(function(){
+        var span=document.createElement('span');
+        span.className=(m.includes('✅')?'log-ok':'log-warn'); span.textContent='['+nowTime()+'] '+m;
+        log.appendChild(span); log.scrollTop=log.scrollHeight;
+      },j*400);
+    });
+    setTimeout(function(){toast('✅ سینک کامل (۲ از ۳ سرور)','ok');},1800);
+  },300);
+}
+
+function runScan(){toast('🔍 اسکن هوشمند در حال اجرا...','info');setTimeout(function(){toast('✅ ۳ هشدار یافت شد','warn');},1500);}
+
+// ══════ DB CONNECT ══════
+var DB_PORTS={mssql:'1433',postgresql:'5432',oracle:'1521',mysql:'3306',mongodb:'27017',sqlite:''};
+function updateConnStr(){
+  var t=document.getElementById('dbType').value;
+  var pp=document.getElementById('dbPort'); if(pp) pp.value=DB_PORTS[t]||'';
+  var h=document.getElementById('dbHost').value||'host';
+  var p=DB_PORTS[t]||'';
+  var d=document.getElementById('dbName').value||'db';
+  var u=document.getElementById('dbUser').value||'user';
+  var map={mssql:'mssql+pyodbc://'+u+':****@'+h+':'+p+'/'+d+'?driver=ODBC+Driver+17+for+SQL+Server',postgresql:'postgresql://'+u+':****@'+h+':'+p+'/'+d,oracle:'oracle+cx_oracle://'+u+':****@'+h+':'+p+'/'+d,mysql:'mysql+pymysql://'+u+':****@'+h+':'+p+'/'+d,mongodb:'mongodb://'+u+':****@'+h+':'+p+'/'+d,sqlite:'sqlite:///'+d+'.db'};
+  var cs=document.getElementById('dbConnStr'); if(cs) cs.value=map[t]||'';
+}
+function testDbConn(){
+  var r=document.getElementById('dbConnResult');
+  r.style.display='block'; r.style.background='#fffbeb'; r.style.color='#92400e'; r.textContent='🔄 در حال تست اتصال...';
+  setTimeout(function(){
+    var ok=Math.random()>.25;
+    r.style.background=ok?'#dcfce7':'#fee2e2'; r.style.color=ok?'#15803d':'#dc2626';
+    r.textContent=ok?'✅ اتصال موفق — جداول: ۱۲':'❌ خطا — آدرس یا پورت اشتباه است';
+  },1300);
+}
+
+// ══════ DASHBOARD BUILDER ══════
+function buildDashboard(){
+  var v=document.getElementById('dbBuilderInput').value.trim();
+  if(!v){toast('توضیح داشبورد را بنویسید','warn');return;}
+  toast('⏳ داشبورد در حال ساخت...','info');
+  setTimeout(function(){document.getElementById('dbBuilderResult').style.display='block';toast('✅ داشبورد ساخته شد','ok');},1200);
+}
+
+// ══════ UTILS ══════
+function toast(msg,type){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast '+(type||'ok')+' show';
+  setTimeout(function(){t.className='toast';},2800);
+}
+function copyCode(btn){
+  var code=btn.closest('.code').innerText.replace('کپی','').trim();
+  navigator.clipboard.writeText(code).then(function(){btn.textContent='✅';setTimeout(function(){btn.textContent='کپی';},1500);});
+}
+</script>
+</body>
+</html>

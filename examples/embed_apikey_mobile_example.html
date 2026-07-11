@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اپ وب موبایل — نمونه ادغام API Key</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'Vazirmatn',Tahoma,sans-serif;background:#f0f4f8;margin:0;padding:16px;direction:rtl}
+  .card{background:white;border-radius:12px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .note{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;margin-top:14px;font-size:12.5px;line-height:1.8}
+  code{background:#0f172a;color:#7dd3fc;padding:2px 6px;border-radius:4px;font-size:11px}
+  pre{background:#0f172a;color:#7dd3fc;padding:12px;border-radius:8px;font-size:11px;overflow-x:auto;direction:ltr;text-align:left}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h3>📱 سیستم موبایل کارگاهی (PWA)</h3>
+  <p style="font-size:13px;line-height:1.8">این صفحه نمونه‌ای از یک اپ وب موبایل (PWA) است که اپراتورها
+  در کارگاه با تبلت یا گوشی استفاده می‌کنند. این سیستم احراز هویت خودش را دارد (مثلاً ورود با کد پرسنلی)
+  و نمی‌خواهیم session جداگانه‌ای با دستیار هوشمند بسازیم — به همین دلیل از روش <strong>API Key</strong> استفاده می‌کنیم.</p>
+
+  <div class="note">
+    <strong>مراحل ادغام:</strong><br>
+    ۱. یک API Key ثابت در <code>.env</code> دستیار هوشمند تعریف می‌کنید (یکبار، توسط ادمین)<br>
+    ۲. اپ موبایل شما، بعد از لاگین کاربر، اطلاعات هویتی پایه او را به‌صورت JS variable به گجت می‌دهد<br>
+    ۳. گجت با همان API Key، کاربر را در دستیار هوشمند خودکار می‌سازد (در صورت نبود) یا پیدا می‌کند
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     کد نمونه ادغام در اپ موبایل/PWA شما
+     ═══════════════════════════════════════════════ -->
+<script>
+  // این بخش را با اطلاعات واقعی کاربر لاگین‌شده در اپ خودتان پر کنید
+  // (از localStorage، sessionStorage، یا state اپلیکیشن می‌گیرید)
+  window._AI_WIDGET_USER = {
+    username:   localStorage.getItem('operator_code')   || 'op.12345',
+    name:       localStorage.getItem('operator_name')   || 'اپراتور خط تولید',
+    department: localStorage.getItem('operator_dept')   || 'تولید',
+    title:      'اپراتور'
+  };
+</script>
+<script
+  src="http://localhost:8000/static/widget.js"
+  data-api="http://localhost:8000"
+  data-apikey="mobile-key-abc123"
+  data-color="#0f766e"
+  data-position="left">
+</script>
+
+<div class="card" style="margin-top:14px">
+  <h4>🔧 کد React Native معادل (در صورت اپ نیتیو)</h4>
+  <pre>
+// services/aiChatService.js
+const AI_API = 'http://your-server:8000';
+const API_KEY = 'mobile-key-abc123';
+
+export async function getChatToken(user) {
+  const res = await fetch(`${AI_API}/api/sso/apikey`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-API-Key': API_KEY
+    },
+    body: JSON.stringify({
+      username:   user.code,
+      name:       user.fullName,
+      department: user.department,
+      title:      user.jobTitle
+    })
+  });
+  const data = await res.json();
+  await SecureStore.setItemAsync('chat_token', data.access_token);
+  return data.access_token;
+}
+
+// در کامپوننت چت:
+const token = await SecureStore.getItemAsync('chat_token');
+fetch(`${AI_API}/api/chat/query`, {
+  headers: { Authorization: `Bearer ${token}` },
+  ...
+});
+  </pre>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تست SSO — صفحه سیستم اصلی</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'Vazirmatn',Tahoma,sans-serif;background:#f0f4f8;margin:0;padding:24px;color:#1a202c}
+  .container{max-width:860px;margin:0 auto}
+  h1{font-size:22px;color:#1a6b5c;margin-bottom:6px}
+  .sub{font-size:13px;color:#6b7a8d;margin-bottom:24px}
+  .card{background:white;border-radius:14px;padding:22px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+  .card-title{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  label{font-size:12px;font-weight:600;color:#6b7a8d;display:block;margin-bottom:4px}
+  input,select{width:100%;border:1.5px solid #e2e6ea;border-radius:9px;padding:9px 12px;font-family:'Vazirmatn',Tahoma,sans-serif;font-size:13px;direction:rtl;outline:none;box-sizing:border-box}
+  input:focus,select:focus{border-color:#1a6b5c}
+  .btn{background:#1a6b5c;color:white;border:none;border-radius:9px;padding:10px 20px;font-family:'Vazirmatn',Tahoma,sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s}
+  .btn:hover{background:#155a4d}
+  .btn.sec{background:#f7f8fa;color:#1a202c;border:1px solid #e2e6ea}
+  .btn.sec:hover{background:#e2e6ea}
+  .result{background:#0f172a;border-radius:10px;padding:14px;font-family:monospace;font-size:12px;color:#7dd3fc;direction:ltr;text-align:left;overflow-x:auto;white-space:pre-wrap;margin-top:12px;display:none}
+  .result.show{display:block}
+  .result.ok{border-left:4px solid #22c55e}
+  .result.err{border-left:4px solid #ef4444;color:#fca5a5}
+  .tab-row{display:flex;gap:4px;margin-bottom:16px}
+  .tab{padding:7px 14px;border-radius:8px;font-size:13px;cursor:pointer;border:none;background:#f7f8fa;font-family:'Vazirmatn',Tahoma,sans-serif;color:#6b7a8d;transition:all .15s;border:1px solid #e2e6ea}
+  .tab.active{background:#1a6b5c;color:white;border-color:#1a6b5c;font-weight:700}
+  .tab-content{display:none}.tab-content.active{display:block}
+  .user-bar{background:linear-gradient(135deg,#1a6b5c,#2d9e87);border-radius:12px;padding:14px 18px;color:white;display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .user-avatar{width:42px;height:42px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .user-name{font-size:15px;font-weight:700}
+  .user-role{font-size:12px;opacity:.8;margin-top:2px}
+  .badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:8px;font-weight:600;background:rgba(255,255,255,.2);color:white;margin-right:4px}
+  .method-tag{font-size:11px;padding:3px 9px;border-radius:6px;font-weight:600}
+  .method-tag.jwt{background:#ede9fe;color:#7c3aed}
+  .method-tag.session{background:#dbeafe;color:#1d4ed8}
+  .method-tag.ldap{background:#fef9c3;color:#854d0e}
+  .method-tag.apikey{background:#dcfce7;color:#15803d}
+  .api-url{font-size:12px;font-family:monospace;background:#f7f8fa;border:1px solid #e2e6ea;border-radius:6px;padding:4px 10px;color:#6b7a8d;margin-bottom:10px;direction:ltr;display:block}
+  .hint{font-size:11px;color:#6b7a8d;margin-top:6px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🧪 تست SSO — شبیه‌سازی سیستم اصلی</h1>
+  <div class="sub">این صفحه نشان می‌دهد چطور هر سیستم می‌تواند با چت AI ادغام شود</div>
+
+  <!-- وضعیت کاربر -->
+  <div id="userBar" class="user-bar" style="display:none">
+    <div class="user-avatar" id="barAvatar"></div>
+    <div>
+      <div class="user-name" id="barName"></div>
+      <div class="user-role" id="barRole"></div>
+    </div>
+    <div style="margin-right:auto;display:flex;gap:6px;align-items:center">
+      <span class="method-tag" id="barMethod"></span>
+      <span class="badge" id="barStatus">✓ متصل</span>
+    </div>
+  </div>
+
+  <!-- تنظیمات -->
+  <div class="card">
+    <div class="card-title">⚙️ آدرس سرور AI Chat</div>
+    <div class="row">
+      <div>
+        <label>API Base URL</label>
+        <input id="apiBase" value="http://localhost:8000" dir="ltr">
+      </div>
+      <div>
+        <label>رنگ گجت</label>
+        <input id="widgetColor" type="color" value="#1a6b5c" style="height:42px;padding:4px">
+      </div>
+    </div>
+  </div>
+
+  <!-- روش‌های SSO -->
+  <div class="card">
+    <div class="card-title">🔐 روش احراز هویت</div>
+    <div class="tab-row">
+      <button class="tab active" onclick="switchTab('jwt')">JWT</button>
+      <button class="tab" onclick="switchTab('session')">Session/Cookie</button>
+      <button class="tab" onclick="switchTab('ldap')">LDAP/AD</button>
+      <button class="tab" onclick="switchTab('apikey')">API Key</button>
+      <button class="tab" onclick="switchTab('manual')">لاگین دستی</button>
+    </div>
+
+    <!-- JWT -->
+    <div class="tab-content active" id="tab-jwt">
+      <span class="api-url">POST /api/sso/jwt-exchange</span>
+      <div class="hint">سیستم اصلی JWT خودش را می‌فرستد. ما آن را بررسی و توکن چت می‌دهیم.</div>
+      <div class="row" style="margin-top:12px">
+        <div>
+          <label>External JWT Token</label>
+          <input id="jwt-token" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." dir="ltr">
+        </div>
+        <div>
+          <label>فیلد username در payload</label>
+          <select id="jwt-field">
+            <option value="username">username</option>
+            <option value="sub">sub</option>
+            <option value="email">email</option>
+            <option value="user_id">user_id</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="testJWT()">🔑 ارسال JWT</button>
+        <button class="btn sec" onclick="genSampleJWT()">📋 ساخت JWT نمونه</button>
+      </div>
+      <div class="result" id="res-jwt"></div>
+    </div>
+
+    <!-- Session -->
+    <div class="tab-content" id="tab-session">
+      <span class="api-url">POST /api/sso/session (with cookies)</span>
+      <div class="hint">کوکی session سیستم اصلی را forward می‌کنیم به endpoint تأیید.</div>
+      <div class="row" style="margin-top:12px">
+        <div>
+          <label>Session Verify URL (در .env)</label>
+          <input id="sess-url" value="http://localhost:8000/api/sso/session" dir="ltr">
+        </div>
+        <div>
+          <label>شبیه‌سازی: اطلاعات کاربر</label>
+          <select id="sess-user" onchange="fillSessUser()">
+            <option value="ali.ahmadi">علی احمدی — ادمین</option>
+            <option value="r.mohammadi">رضا محمدی — تعمیرات</option>
+            <option value="s.hosseini">سارا حسینی — انبار</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="testSession()">🍪 تست Session</button>
+      <div class="result" id="res-session"></div>
+    </div>
+
+    <!-- LDAP -->
+    <div class="tab-content" id="tab-ldap">
+      <span class="api-url">POST /api/sso/ldap</span>
+      <div class="hint">نام کاربری و رمز Active Directory را مستقیم می‌فرستیم.</div>
+      <div class="row" style="margin-top:12px">
+        <div><label>نام کاربری AD</label><input id="ldap-u" placeholder="reza.mohammadi"></div>
+        <div><label>رمز عبور AD</label><input id="ldap-p" type="password" placeholder="رمز AD"></div>
+      </div>
+      <button class="btn" onclick="testLDAP()">🏢 ورود با AD</button>
+      <div class="result" id="res-ldap"></div>
+    </div>
+
+    <!-- API Key -->
+    <div class="tab-content" id="tab-apikey">
+      <span class="api-url">POST /api/sso/apikey (Header: X-API-Key)</span>
+      <div class="hint">برای سیستم‌های قدیمی یا اپ موبایل — یک API Key ثابت + اطلاعات کاربر.</div>
+      <div class="row" style="margin-top:12px">
+        <div><label>API Key</label><input id="ak-key" value="key-abc-123" dir="ltr"></div>
+        <div><label>نام کاربری</label><input id="ak-u" value="mobile.user"></div>
+      </div>
+      <div class="row">
+        <div><label>نام کامل</label><input id="ak-name" value="کاربر موبایل"></div>
+        <div><label>دپارتمان</label><input id="ak-dept" value="تولید"></div>
+      </div>
+      <button class="btn" onclick="testAPIKey()">🔑 ارسال API Key</button>
+      <div class="result" id="res-apikey"></div>
+    </div>
+
+    <!-- Manual -->
+    <div class="tab-content" id="tab-manual">
+      <span class="api-url">POST /api/auth/login</span>
+      <div class="hint">لاگین مستقیم با یوزر/پسورد — fallback برای همه روش‌ها.</div>
+      <div class="row" style="margin-top:12px">
+        <div><label>نام کاربری</label><input id="man-u" value="ali.ahmadi"></div>
+        <div><label>رمز عبور</label><input id="man-p" type="password" value="Ali@1234"></div>
+      </div>
+      <button class="btn" onclick="testManual()">🔐 ورود دستی</button>
+      <div class="result" id="res-manual"></div>
+    </div>
+  </div>
+
+  <!-- نتیجه و گجت -->
+  <div class="card" id="tokenCard" style="display:none">
+    <div class="card-title">✅ توکن دریافت شد — گجت چت آماده است</div>
+    <div style="margin-bottom:12px">
+      <label>Chat Access Token</label>
+      <input id="chatTokenDisplay" dir="ltr" readonly style="background:#f7f8fa;font-family:monospace;font-size:11px">
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="loadWidget()">💬 فعال‌سازی گجت چت</button>
+      <button class="btn sec" onclick="copyToken()">📋 کپی توکن</button>
+      <button class="btn sec" onclick="testConfig()">👤 تست /api/config</button>
+    </div>
+    <div class="result" id="res-config"></div>
+  </div>
+
+  <!-- کد embed نمونه -->
+  <div class="card" id="embedCard" style="display:none">
+    <div class="card-title">📋 کد جاسازی برای سیستم اصلی</div>
+    <pre id="embedCode" style="background:#0f172a;color:#7dd3fc;border-radius:10px;padding:14px;font-size:12px;direction:ltr;overflow-x:auto;white-space:pre-wrap"></pre>
+    <button class="btn sec" onclick="copyEmbed()" style="margin-top:8px">📋 کپی کد</button>
+  </div>
+</div>
+
+<!-- گجت اینجا لود می‌شود -->
+<div id="widgetContainer"></div>
+
+<script>
+let chatToken = '';
+let currentMethod = 'jwt';
+let currentUser = null;
+
+function API() { return document.getElementById('apiBase').value.replace(/\/$/, ''); }
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('.tab')[['jwt','session','ldap','apikey','manual'].indexOf(name)].classList.add('active');
+  currentMethod = name;
+}
+
+function showResult(id, data, isOk) {
+  const el = document.getElementById(id);
+  el.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+  el.className = 'result show ' + (isOk ? 'ok' : 'err');
+}
+
+function onTokenReceived(token, method, userData) {
+  chatToken = token;
+  currentMethod = method;
+  currentUser = userData;
+  document.getElementById('chatTokenDisplay').value = token;
+  document.getElementById('tokenCard').style.display = 'block';
+  document.getElementById('embedCard').style.display = 'block';
+  generateEmbedCode(method, token);
+}
+
+// ── JWT ──
+async function genSampleJWT() {
+  // یه JWT ساده برای تست (payload قابل خواندن)
+  const payload = {
+    username: 'r.mohammadi',
+    name: 'رضا محمدی',
+    department: 'تعمیرات',
+    title: 'سرپرست تعمیرات',
+    exp: Math.floor(Date.now()/1000) + 3600
+  };
+  const b64 = btoa(JSON.stringify(payload));
+  document.getElementById('jwt-token').value = `eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.${b64}.sample-signature`;
+  showResult('res-jwt', '⚠️ این یک JWT نمونه است — در محیط واقعی باید با secret سیستم اصلی امضا شده باشد.\n\nPayload:\n' + JSON.stringify(payload, null, 2), true);
+}
+
+async function testJWT() {
+  const token = document.getElementById('jwt-token').value.trim();
+  if (!token) { showResult('res-jwt','توکن وارد کنید', false); return; }
+  try {
+    const res = await fetch(API()+'/api/sso/jwt-exchange', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ external_token: token })
+    });
+    const data = await res.json();
+    if (res.ok) { onTokenReceived(data.access_token, 'jwt', null); showResult('res-jwt', data, true); }
+    else showResult('res-jwt', data, false);
+  } catch(e) { showResult('res-jwt', 'خطا: '+e.message, false); }
+}
+
+// ── Session ──
+async function testSession() {
+  // شبیه‌سازی: با لاگین مستقیم توکن می‌گیریم
+  const userMap = {
+    'ali.ahmadi': 'Ali@1234',
+    'r.mohammadi': 'Reza@789',
+    's.hosseini': 'Sara@321'
+  };
+  const uname = document.getElementById('sess-user').value;
+  const pass = userMap[uname];
+  try {
+    const fd = new FormData(); fd.append('username', uname); fd.append('password', pass);
+    const res = await fetch(API()+'/api/auth/login', { method:'POST', body:fd });
+    const data = await res.json();
+    if (res.ok) {
+      onTokenReceived(data.access_token, 'session', null);
+      showResult('res-session', '✅ شبیه‌سازی Session موفق\n\nدر محیط واقعی، کوکی session سیستم اصلی به /api/sso/session ارسال می‌شود.\n\n'+JSON.stringify(data,null,2), true);
+    } else showResult('res-session', data, false);
+  } catch(e) { showResult('res-session','خطا: '+e.message, false); }
+}
+
+// ── LDAP ──
+async function testLDAP() {
+  const u = document.getElementById('ldap-u').value.trim();
+  const p = document.getElementById('ldap-p').value;
+  if (!u || !p) { showResult('res-ldap','نام کاربری و رمز را وارد کنید',false); return; }
+  try {
+    const res = await fetch(API()+'/api/sso/ldap', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: u, password: p })
+    });
+    const data = await res.json();
+    if (res.ok) { onTokenReceived(data.access_token, 'ldap', null); showResult('res-ldap', data, true); }
+    else showResult('res-ldap', data, false);
+  } catch(e) { showResult('res-ldap','خطا: '+e.message+'\n\n(LDAP سرور تنظیم نشده — در .env تنظیم کنید)',false); }
+}
+
+// ── API Key ──
+async function testAPIKey() {
+  const key  = document.getElementById('ak-key').value.trim();
+  const u    = document.getElementById('ak-u').value.trim();
+  const name = document.getElementById('ak-name').value.trim();
+  const dept = document.getElementById('ak-dept').value.trim();
+  try {
+    const res = await fetch(API()+'/api/sso/apikey', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-API-Key': key },
+      body: JSON.stringify({ username: u, name: name, department: dept })
+    });
+    const data = await res.json();
+    if (res.ok) { onTokenReceived(data.access_token, 'apikey', {username:u,name:name}); showResult('res-apikey', data, true); }
+    else showResult('res-apikey', data, false);
+  } catch(e) { showResult('res-apikey','خطا: '+e.message,false); }
+}
+
+// ── Manual ──
+async function testManual() {
+  const u = document.getElementById('man-u').value.trim();
+  const p = document.getElementById('man-p').value;
+  try {
+    const fd = new FormData(); fd.append('username', u); fd.append('password', p);
+    const res = await fetch(API()+'/api/auth/login', { method:'POST', body:fd });
+    const data = await res.json();
+    if (res.ok) { onTokenReceived(data.access_token, 'manual', null); showResult('res-manual', data, true); }
+    else showResult('res-manual', data, false);
+  } catch(e) { showResult('res-manual','خطا: '+e.message,false); }
+}
+
+// ── Config test ──
+async function testConfig() {
+  try {
+    const res = await fetch(API()+'/api/config', {
+      headers: { Authorization: 'Bearer '+chatToken }
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showResult('res-config', data, true);
+      // نمایش userbar
+      const u = data.user;
+      document.getElementById('barAvatar').textContent = u.avatar;
+      document.getElementById('barName').textContent = u.name;
+      document.getElementById('barRole').textContent = u.title + ' · ' + u.department;
+      document.getElementById('barMethod').textContent = currentMethod.toUpperCase();
+      document.getElementById('barMethod').className = 'method-tag ' + currentMethod;
+      document.getElementById('userBar').style.display = 'flex';
+    } else showResult('res-config', data, false);
+  } catch(e) { showResult('res-config','خطا: '+e.message,false); }
+}
+
+// ── Load Widget ──
+function loadWidget() {
+  // حذف گجت قبلی
+  document.getElementById('widgetContainer').innerHTML = '';
+  const old = document.getElementById('ai-widget-fab');
+  if (old) { old.remove(); document.getElementById('ai-widget-pop')?.remove(); }
+
+  // inject اطلاعات کاربر
+  window._AI_WIDGET_USER = currentUser || {};
+
+  const s = document.createElement('script');
+  s.src = API() + '/static/widget.js';
+  s.dataset.api = API();
+  s.dataset.color = document.getElementById('widgetColor').value;
+  s.dataset.token = chatToken;
+  s.dataset.position = 'left';
+  document.getElementById('widgetContainer').appendChild(s);
+  alert('✅ گجت چت لود شد!\nدکمه سبز گوشه پایین چپ را ببینید.');
+}
+
+// ── Embed Code ──
+function generateEmbedCode(method, token) {
+  const api = API();
+  const color = document.getElementById('widgetColor').value;
+  let code = '';
+  if (method === 'jwt') {
+    code = `<!-- دستیار هوشمند داده — ادغام JWT -->\n<script>\n  // توکن از سیستم اصلی شما\n  var userToken = getCurrentUserJWT(); // تابع سیستم خودتان\n<\/script>\n<script\n  src="${api}/static/widget.js"\n  data-api="${api}"\n  data-token="<%= user.jwt_token %>"\n  data-color="${color}">\n<\/script>`;
+  } else if (method === 'session') {
+    code = `<!-- دستیار هوشمند داده — ادغام Session -->\n<!-- کوکی session خودکار ارسال می‌شود -->\n<script\n  src="${api}/static/widget.js"\n  data-api="${api}"\n  data-color="${color}">\n<\/script>`;
+  } else if (method === 'apikey') {
+    code = `<!-- دستیار هوشمند داده — ادغام API Key -->\n<script>\n  window._AI_WIDGET_USER = {\n    username: "<?= $user->username ?>",\n    name: "<?= $user->fullName ?>",\n    department: "<?= $user->department ?>"\n  };\n<\/script>\n<script\n  src="${api}/static/widget.js"\n  data-api="${api}"\n  data-apikey="your-api-key-here"\n  data-color="${color}">\n<\/script>`;
+  } else {
+    code = `<!-- دستیار هوشمند داده -->\n<script\n  src="${api}/static/widget.js"\n  data-api="${api}"\n  data-color="${color}">\n<\/script>`;
+  }
+  document.getElementById('embedCode').textContent = code;
+}
+
+function copyToken() {
+  navigator.clipboard.writeText(chatToken).then(() => alert('توکن کپی شد ✓'));
+}
+function copyEmbed() {
+  navigator.clipboard.writeText(document.getElementById('embedCode').textContent)
+    .then(() => alert('کد کپی شد ✓'));
+}
+</script>
+</body>
+</html>
